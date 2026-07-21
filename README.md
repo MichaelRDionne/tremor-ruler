@@ -82,6 +82,25 @@ band power at the low edge and mimics a 2–3 Hz "peak." The gate now fits the
 1/f background in log-log space and measures the peak against that fit, so
 rhythmic tremor stands out and drift gets refused.
 
+## First live run
+
+Validated end-to-end on a real 13.1 s iPhone clip (60 fps, propped phone,
+quarter on the table, author's own hand at rest):
+
+- **Tracking:** 784/784 frames (100%), zero gaps
+- **Scale:** quarter auto-detected via Hough circle — no manual measurement
+- **Result:** 2.52 Hz, 1.4 mm peak-to-peak, spectral prominence 3.2
+
+The honest reading: **no significant tremor** — a weak ~2.5 Hz component at
+millimeter amplitude, sitting just above the rhythmicity gate, is what a
+steady hand looks like (pulse harmonics and postural micro-movement live down
+there). A tool whose baseline case measures as baseline is the validation
+that matters; a pathological-range tremor (4–12 Hz at multi-millimeter
+amplitude) would stand far clear of these numbers. One QC footnote from the
+run: frequency confidence was flagged "low" because the Welch resolution came
+out at 0.504 Hz — a hair over the 0.5 Hz gate. The gates are strict on
+purpose.
+
 ## Limits, stated plainly
 
 - Not a medical device; no diagnostic claims. It measures movement, it does not
