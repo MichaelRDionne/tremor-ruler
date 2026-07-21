@@ -51,6 +51,9 @@ pip install -r requirements.txt          # signal core + tests
 pip install -r requirements-video.txt    # + mediapipe/opencv (Py 3.11/3.12)
 ```
 
+First video run auto-downloads the MediaPipe hand-landmark model (~8 MB) from
+Google's official model storage into `~/.cache/tremor-ruler/`.
+
 ## Use
 
 ```bash
