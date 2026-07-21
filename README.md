@@ -1,0 +1,93 @@
+# tremor-ruler
+
+Quantify hand tremor from a smartphone video — dominant frequency in Hz, plus a
+coin-calibrated amplitude estimate. A US quarter in the frame is the ruler.
+
+Built by a psychiatric nurse practitioner who kept writing "tremor noted, stable"
+in charts and wanted a number instead. Drug-induced tremor, lithium tremor,
+parkinsonism, and essential tremor live in overlapping but distinct frequency
+bands; a phone video plus signal processing can separate "4.5 Hz rest tremor"
+from "9 Hz postural tremor" — a clinically meaningful distinction that eyeballing
+cannot make reliably.
+
+## How it works
+
+```
+video (>=30 fps, >=5 s, coin in frame)
+  └─ MediaPipe Hands → index-fingertip pixel trajectory per frame
+       └─ detrend → band-pass 2–14 Hz → Welch PSD → dominant peak (Hz)
+       └─ Hough-circle coin detection → px/mm scale → peak-to-peak amplitude (mm)
+       └─ QC gates at every step → named refusal instead of a fake number
+```
+
+- **Frequency is the measurement-grade output.** Landmark-trajectory FFT has been
+  validated against accelerometry to roughly ±0.4 Hz in published work
+  (Williams et al., 2021, smartphone-video tremor analysis).
+- **Amplitude is screening-grade only**, and only reported when a scale reference
+  (the quarter, 24.26 mm) is in frame — pixel displacement is meaningless
+  across videos otherwise. Calibration assumes the coin lies in the hand's plane;
+  the README calls this out because the tool refuses to pretend otherwise.
+
+## The refusal philosophy
+
+The most important design decision: **when the footage can't support a number,
+the tool says so and names the reason** — short clip, tracking dropout, frame
+rate below the Nyquist requirement for the band, or movement that is real but
+not rhythmic. A clinical measurement tool that silently degrades into guesswork
+is worse than no tool. Every refusal path is unit-tested.
+
+```
+$ python analyze_clip.py clip.mp4 --condition rest
+INSUFFICIENT FOR QUANTIFICATION: only 3.2s of signal; need >= 5s
+```
+
+## Install
+
+The signal core needs only numpy/scipy (any modern Python). Video extraction
+needs MediaPipe, which currently requires Python 3.11/3.12:
+
+```bash
+pip install -r requirements.txt          # signal core + tests
+pip install -r requirements-video.txt    # + mediapipe/opencv (Py 3.11/3.12)
+```
+
+## Use
+
+```bash
+python analyze_clip.py clip.mp4 --condition rest            # auto-detect coin
+python analyze_clip.py clip.mp4 --condition postural --coin-px 142
+python analyze_clip.py clip.mp4 --condition kinetic --json
+```
+
+Recording tips: prop the phone (do not handhold), 1080p at 60 fps, hand and coin
+on a contrasting surface, at least 10 seconds per condition (rest / postural /
+kinetic).
+
+## Tests
+
+```bash
+python -m pytest tests/ -v
+```
+
+Synthetic ground-truth traces verify frequency recovery (±0.4 Hz), coin-scale
+amplitude math, and — deliberately half the suite — that every QC gate refuses
+when it should.
+
+One test earned its keep immediately: a random-walk trace (slow hand drift, no
+tremor) fooled the first prominence gate, because a 1/f² spectrum concentrates
+band power at the low edge and mimics a 2–3 Hz "peak." The gate now fits the
+1/f background in log-log space and measures the peak against that fit, so
+rhythmic tremor stands out and drift gets refused.
+
+## Limits, stated plainly
+
+- Not a medical device; no diagnostic claims. It measures movement, it does not
+  interpret it — etiology never comes from a video.
+- Amplitude is not comparable across visits unless camera geometry is identical.
+- Irregular movements (chorea, tardive dyskinesia) are out of scope: FFT assumes
+  rhythmicity, and applying it to non-rhythmic movement produces confident
+  nonsense — which is exactly what the prominence gate exists to catch.
+- All processing is local. No footage, frames, or landmarks leave the machine —
+  by design, since video of people is inherently identifying.
+
+MIT license.
