@@ -20,9 +20,16 @@ video (>=30 fps, >=5 s, coin in frame)
        └─ QC gates at every step → named refusal instead of a fake number
 ```
 
-- **Frequency is the measurement-grade output.** Landmark-trajectory FFT has been
-  validated against accelerometry to roughly ±0.4 Hz in published work
-  (Williams et al., 2021, smartphone-video tremor analysis).
+- **Frequency is the measurement-grade output — with a caveat on method.** The ±0.4 Hz
+  accelerometry-validated figure often cited for smartphone-video tremor analysis comes
+  from Williams et al. (2021, *Mov Disord Clin Pract* 8:69–75, DOI 10.1002/mdc3.13119),
+  who tracked **optical flow over a manually-drawn bounding box** — not landmark points.
+  This tool's MediaPipe fingertip-landmark pipeline has not been separately validated
+  against accelerometry here. A MediaPipe-specific validation does exist (*Scientific
+  Reports*, 2025, DOI 10.1038/s41598-025-97252-4): comparing MediaPipe and Apple Vision
+  hand-tracking against motion capture, accelerometry, and clinical ratings in tremor
+  patients, it found accurate frequency recovery but amplitude estimation not yet
+  accurate enough for clinical use — the same frequency/amplitude split this tool assumes.
 - **Amplitude is screening-grade only**, and only reported when a scale reference
   (the quarter, 24.26 mm) is in frame — pixel displacement is meaningless
   across videos otherwise. Calibration assumes the coin lies in the hand's plane;
