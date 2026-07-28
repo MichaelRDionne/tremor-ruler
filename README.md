@@ -1,14 +1,16 @@
 # tremor-ruler
 
-Quantify hand tremor from a smartphone video — dominant frequency in Hz, plus a
-coin-calibrated amplitude estimate. A US quarter in the frame is the ruler.
+Measure a hand tremor from a smartphone video. Prop up a phone, put a US
+quarter in the frame as the ruler, and get back the tremor's speed (frequency
+in Hz) and an estimate of its size in millimeters.
 
-Built by a psychiatric nurse practitioner who kept writing "tremor noted, stable"
-in charts and wanted a number instead. Drug-induced tremor, lithium tremor,
-parkinsonism, and essential tremor live in overlapping but distinct frequency
-bands; a phone video plus signal processing can separate "4.5 Hz rest tremor"
-from "9 Hz postural tremor" — a clinically meaningful distinction that eyeballing
-cannot make reliably.
+Built by a psychiatric nurse practitioner who kept writing "tremor noted,
+stable" in charts and wanted a number instead. Different tremors shake at
+different speeds: drug-induced tremor, lithium tremor, parkinsonism, and
+essential tremor each live in their own overlapping frequency bands, so
+telling a "4.5 Hz rest tremor" from a "9 Hz postural tremor" changes the
+clinical picture. Eyeballing can't make that call reliably. A phone video
+plus signal processing can.
 
 ## How it works
 
@@ -110,8 +112,8 @@ purpose.
 
 ## Limits, stated plainly
 
-- Not a medical device; no diagnostic claims. It measures movement, it does not
-  interpret it — etiology never comes from a video.
+- Not a medical device; no diagnostic claims. It measures movement and stops
+  there — etiology never comes from a video.
 - Amplitude is not comparable across visits unless camera geometry is identical.
 - Irregular movements (chorea, tardive dyskinesia) are out of scope: FFT assumes
   rhythmicity, and applying it to non-rhythmic movement produces confident
