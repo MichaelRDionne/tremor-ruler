@@ -22,7 +22,7 @@ video (>=30 fps, >=5 s, coin in frame)
        └─ QC gates at every step → named refusal instead of a fake number
 ```
 
-- **Frequency is the measurement-grade output — with a caveat on method.** The ±0.4 Hz
+- **Experimental measurement scope — frequency (`Hz`) vs. method.** The ±0.4 Hz
   accelerometry-validated figure often cited for smartphone-video tremor analysis comes
   from Williams et al. (2021, *Mov Disord Clin Pract* 8:69–75, DOI 10.1002/mdc3.13119),
   who tracked **optical flow over a manually-drawn bounding box** — not landmark points.
@@ -32,17 +32,23 @@ video (>=30 fps, >=5 s, coin in frame)
   hand-tracking against motion capture, accelerometry, and clinical ratings in tremor
   patients, it found accurate frequency recovery but amplitude estimation not yet
   accurate enough for clinical use — the same frequency/amplitude split this tool assumes.
-- **Amplitude is screening-grade only**, and only reported when a scale reference
+- **Amplitude (`mm`) is experimental and unvalidated here**, and only reported when a scale reference
   (the quarter, 24.26 mm) is in frame — pixel displacement is meaningless
   across videos otherwise. Calibration assumes the coin lies in the hand's plane;
   the README calls this out because the tool refuses to pretend otherwise.
+
+## Intended use
+
+- Research and engineering exploration of local, refusal-gated movement signal processing.
+- **Not a medical device**, not FDA-cleared, and **not** intended for diagnosis, screening, treatment monitoring, or clinical decision-making.
+- All processing runs locally after caching the MediaPipe hand-landmark model; video of a person's hand is identifying media and should not be sent to non-BAA APIs or committed to version control.
 
 ## The refusal philosophy
 
 The most important design decision: **when the footage can't support a number,
 the tool says so and names the reason** — short clip, tracking dropout, frame
 rate below the Nyquist requirement for the band, or movement that is real but
-not rhythmic. A clinical measurement tool that silently degrades into guesswork
+not rhythmic. A research measurement tool that silently degrades into guesswork
 is worse than no tool. Every refusal path is unit-tested.
 
 ```
@@ -91,24 +97,22 @@ band power at the low edge and mimics a 2–3 Hz "peak." The gate now fits the
 1/f background in log-log space and measures the peak against that fit, so
 rhythmic tremor stands out and drift gets refused.
 
-## First live run
+## Engineering pipeline smoke test (not clinical validation)
 
-Validated end-to-end on a real 13.1 s iPhone clip (60 fps, propped phone,
+Run end-to-end on a single 13.1 s iPhone clip (60 fps, propped phone,
 quarter on the table, author's own hand at rest):
 
 - **Tracking:** 784/784 frames (100%), zero gaps
 - **Scale:** quarter auto-detected via Hough circle — no manual measurement
 - **Result:** 2.52 Hz, 1.4 mm peak-to-peak, spectral prominence 3.2
 
-The honest reading: **no significant tremor** — a weak ~2.5 Hz component at
-millimeter amplitude, sitting just above the rhythmicity gate, is what a
-steady hand looks like (pulse harmonics and postural micro-movement live down
-there). A tool whose baseline case measures as baseline is the validation
-that matters; a pathological-range tremor (4–12 Hz at multi-millimeter
-amplitude) would stand far clear of these numbers. One QC footnote from the
-run: frequency confidence was flagged "low" because the Welch resolution came
-out at 0.504 Hz — a hair over the 0.5 Hz gate. The gates are strict on
-purpose.
+Interpretation limit: this is a **single-clip engineering smoke test**, not a
+clinical validation study and not a diagnostic rule-out. A weak ~2.5 Hz component
+at ~1.4 mm peak-to-peak sat just above the rhythmicity gate (reflecting pulse
+harmonics and postural micro-movement on an unpathological test clip). One QC
+footnote from the run: frequency confidence was flagged "low" because the Welch
+resolution came out at 0.504 Hz — a hair over the 0.5 Hz gate. The gates are
+strict on purpose.
 
 ## Limits, stated plainly
 
